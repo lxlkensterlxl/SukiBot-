@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>SukiBot — Website planning</title>
+  <style>
+    :root {
+      --ink: #20231f;
+      --muted: #74796f;
+      --line: #dde0d8;
+      --paper: #f6f7f4;
+      --panel: #ffffff;
+      --green: #5f7964;
+      --green-soft: #edf2ec;
+      --coral: #e7b39f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(32, 35, 31, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(32, 35, 31, 0.035) 1px, transparent 1px),
+        var(--paper);
+      background-size: 24px 24px;
+      color: var(--ink);
+      font-family: "Avenir Next", "Trebuchet MS", sans-serif;
+    }
+
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      height: 100vh;
+      height: 100dvh;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      padding: 18px 14px;
+      border-right: 1px solid var(--line);
+      background: rgba(246, 247, 244, 0.96);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 44px;
+      padding: 0 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 21px;
+      font-weight: 700;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #fff;
+      font-family: "Avenir Next", sans-serif;
+      font-size: 15px;
+    }
+
+    .new-chat {
+      height: 42px;
+      margin: 14px 0 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--ink);
+      text-align: left;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 2px rgba(32, 35, 31, 0.04);
+    }
+
+    .new-chat:hover { border-color: #bbc1b5; }
+
+    .nav-label {
+      margin: 0 8px 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .thread-list {
+      display: grid;
+      gap: 4px;
+      min-height: 0;
+      overflow-y: auto;
+      align-content: start;
+    }
+
+    .thread {
+      width: 100%;
+      height: 38px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      text-align: left;
+      padding: 0 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .thread:hover { background: #ecefe8; }
+    .thread.active { background: var(--green-soft); color: var(--ink); font-weight: 600; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 12px 8px 2px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--coral);
+      color: #3e302b;
+      font-weight: 700;
+    }
+
+    .main {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: 64px minmax(0, 1fr) auto;
+    }
+
+    .topbar {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar-title { font-weight: 700; }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6d9676;
+      box-shadow: 0 0 0 3px #edf3ec;
+    }
+
+    .conversation {
+      min-height: 0;
+      overflow-y: auto;
+      padding: 28px 24px 24px;
+      scroll-behavior: smooth;
+    }
+
+    .conversation-inner {
+      width: min(760px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 22px;
+    }
+
+    .message { display: grid; }
+    .message.user { justify-items: end; }
+
+    .message-content {
+      max-width: 82%;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .message.assistant .message-content {
+      max-width: 92%;
+      border: 0;
+      background: transparent;
+      padding: 4px 0;
+    }
+
+    .message-meta {
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .typing {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      height: 28px;
+    }
+
+    .typing span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--muted);
+      animation: pulse 1.2s infinite ease-in-out;
+    }
+
+    .typing span:nth-child(2) { animation-delay: 0.15s; }
+    .typing span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes pulse {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.35; }
+      30% { transform: translateY(-3px); opacity: 1; }
+    }
+
+    .composer-wrap {
+      padding: 12px 24px 18px;
+      background: linear-gradient(transparent, var(--paper) 22%);
+    }
+
+    .composer {
+      width: min(760px, 100%);
+      margin: 0 auto;
+      border: 1px solid #ccd1c5;
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 8px 28px rgba(32, 35, 31, 0.08);
+      overflow: hidden;
+    }
+
+    .composer:focus-within {
+      border-color: var(--green);
+      box-shadow: 0 8px 28px rgba(32, 35, 31, 0.1), 0 0 0 3px var(--green-soft);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      max-height: 180px;
+      resize: none;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      padding: 14px 14px 8px;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    textarea::placeholder { color: #a1a69b; }
+
+    .composer-actions {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 5px 7px 7px 12px;
+    }
+
+    .send {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 7px;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .send:disabled { background: #cfd3c9; cursor: default; }
+    .send svg { width: 16px; height: 16px; }
+
+    .menu-button {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--panel);
+    }
+
+    @media (max-width: 720px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        z-index: 20;
+        width: 248px;
+        height: 100vh;
+        height: 100dvh;
+        transform: translateX(-100%);
+        transition: transform 180ms ease;
+        box-shadow: 12px 0 30px rgba(32, 35, 31, 0.12);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .menu-button { display: grid; place-items: center; }
+      .topbar { padding: 0 14px; }
+      .topbar-title { margin-left: 10px; margin-right: auto; }
+      .status span:last-child { display: none; }
+      .conversation { padding: 20px 14px; }
+      .composer-wrap { padding: 10px 14px 12px; }
+      .message-content { max-width: 90%; }
+      .message.assistant .message-content { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <span>SukiBot</span>
+      </div>
+
+      <button class="new-chat" id="newChat" type="button">
+        <span>New conversation</span>
+        <span aria-hidden="true">+</span>
+      </button>
+
+      <div class="nav-label">Recent</div>
+      <nav class="thread-list" id="threadList" aria-label="Recent conversations">
+        <button class="thread active" type="button" data-thread="planning">Website planning</button>
+        <button class="thread" type="button" data-thread="code">Code review notes</button>
+        <button class="thread" type="button" data-thread="ideas">Ideas for today</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="avatar">YU</div>
+        <span>Personal workspace</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" type="button" aria-label="Open sidebar" aria-expanded="false" aria-controls="sidebar">☰</button>
+        <div class="topbar-title" id="topbarTitle">Website planning</div>
+        <div class="status"><span class="status-dot"></span><span>Ready</span></div>
+      </header>
+
+      <section class="conversation" id="conversation" aria-live="polite">
+        <div class="conversation-inner" id="conversationInner"></div>
+      </section>
+
+      <div class="composer-wrap">
+        <form class="composer" id="composer">
+          <textarea id="messageInput" rows="2" placeholder="Message SukiBot..." aria-label="Message"></textarea>
+          <div class="composer-actions">
+            <button class="send" id="sendButton" type="submit" disabled aria-label="Send message">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const composer = document.getElementById('composer');
+    const input = document.getElementById('messageInput');
+    const sendButton = document.getElementById('sendButton');
+    const conversation = document.getElementById('conversation');
+    const conversationInner = document.getElementById('conversationInner');
+    const newChat = document.getElementById('newChat');
+    const threadList = document.getElementById('threadList');
+    const menuButton = document.getElementById('menuButton');
+    const sidebar = document.getElementById('sidebar');
+    const topbarTitle = document.getElementById('topbarTitle');
+
+    const initialGreeting = 'Hello. Tell me what you are working on, and we will turn it into a clear next step.';
+
+    const threads = {
+      planning: {
+        title: 'Website planning',
+        typing: false,
+        messages: [{ role: 'assistant', text: initialGreeting }]
+      },
+      code: {
+        title: 'Code review notes',
+        typing: false,
+        messages: [{ role: 'assistant', text: 'Paste or describe the snippet you want to review.' }]
+      },
+      ideas: {
+        title: 'Ideas for today',
+        typing: false,
+        messages: [{ role: 'assistant', text: 'What ideas are you exploring today?' }]
+      }
+    };
+
+    let activeThreadId = 'planning';
+    let customThreadCount = 0;
+
+    function setSidebarOpen(isOpen) {
+      sidebar.classList.toggle('open', isOpen);
+      menuButton.setAttribute('aria-expanded', String(isOpen));
+    }
+
+    function scrollToBottom() {
+      conversation.scrollTop = conversation.scrollHeight;
+    }
+
+    function createMessageElement(role, text) {
+      const article = document.createElement('article');
+      article.className = `message ${role}`;
+
+      const content = document.createElement('div');
+      content.className = 'message-content';
+
+      if (role === 'assistant') {
+        const meta = document.createElement('div');
+        meta.className = 'message-meta';
+        meta.textContent = 'SukiBot';
+        content.appendChild(meta);
+      }
+
+      content.appendChild(document.createTextNode(text));
+      article.appendChild(content);
+      return article;
+    }
+
+    function createTypingElement() {
+      const article = document.createElement('article');
+      article.className = 'message assistant';
+      article.dataset.typing = 'true';
+      article.innerHTML =
+        '<div class="message-content"><div class="message-meta">SukiBot</div><div class="typing"><span></span><span></span><span></span></div></div>';
+      return article;
+    }
+
+    function renderThread(threadId) {
+      const thread = threads[threadId];
+      if (!thread) return;
+
+      activeThreadId = threadId;
+      topbarTitle.textContent = thread.title;
+      document.title = `SukiBot — ${thread.title}`;
+
+      threadList.querySelectorAll('.thread').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.thread === threadId);
+      });
+
+      conversationInner.replaceChildren();
+      thread.messages.forEach((msg) => {
+        conversationInner.appendChild(createMessageElement(msg.role, msg.text));
+      });
+      if (thread.typing) {
+        conversationInner.appendChild(createTypingElement());
+      }
+      scrollToBottom();
+    }
+
+    function createReply(message) {
+      const lower = message.toLowerCase();
+      if (lower.includes('hello') || lower.includes('hi')) {
+        return 'Hello. What would you like to build or improve?';
+      }
+      if (lower.includes('website') || lower.includes('html') || lower.includes('css')) {
+        return 'Start with the page structure, then define the visual system: type, spacing, color, and content hierarchy. From there, we can build the responsive layout and interactions.';
+      }
+      if (lower.includes('plan') || lower.includes('step')) {
+        return '1. Define the primary user task.\n2. Build the smallest useful interface.\n3. Test desktop and mobile behavior.\n4. Refine feedback states and accessibility.';
+      }
+      return 'That is a good direction. The next useful step is to define one concrete goal, one key action, and the smallest piece of information needed to complete it.';
+    }
+
+    input.addEventListener('input', () => {
+      sendButton.disabled = input.value.trim().length === 0;
+      input.style.height = 'auto';
+      input.style.height = Math.min(input.scrollHeight, 180) + 'px';
+    });
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        if (!sendButton.disabled) composer.requestSubmit();
+      }
+    });
+
+    composer.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+
+      const targetThreadId = activeThreadId;
+      const targetThread = threads[targetThreadId];
+
+      targetThread.messages.push({ role: 'user', text });
+      targetThread.typing = true;
+
+      input.value = '';
+      input.style.height = 'auto';
+      sendButton.disabled = true;
+
+      if (activeThreadId === targetThreadId) {
+        conversationInner.appendChild(createMessageElement('user', text));
+        conversationInner.appendChild(createTypingElement());
+        scrollToBottom();
+      }
+
+      window.setTimeout(() => {
+        const replyText = createReply(text);
+        targetThread.typing = false;
+        targetThread.messages.push({ role: 'assistant', text: replyText });
+
+        if (activeThreadId === targetThreadId) {
+          const typingEl = conversationInner.querySelector('[data-typing="true"]');
+          if (typingEl) typingEl.remove();
+          conversationInner.appendChild(createMessageElement('assistant', replyText));
+          scrollToBottom();
+        }
+      }, 650);
+    });
+
+    newChat.addEventListener('click', () => {
+      customThreadCount += 1;
+      const id = `chat-${Date.now()}-${customThreadCount}`;
+      const label = `New conversation ${customThreadCount}`;
+
+      threads[id] = {
+        title: label,
+        typing: false,
+        messages: [{ role: 'assistant', text: 'New conversation started. What are we working on?' }]
+      };
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'thread';
+      btn.dataset.thread = id;
+      btn.textContent = label;
+      threadList.prepend(btn);
+
+      renderThread(id);
+      setSidebarOpen(false);
+      input.focus();
+    });
+
+    threadList.addEventListener('click', (event) => {
+      const threadBtn = event.target.closest('.thread');
+      if (!threadBtn || !threadBtn.dataset.thread) return;
+      renderThread(threadBtn.dataset.thread);
+      setSidebarOpen(false);
+    });
+
+    menuButton.addEventListener('click', () => {
+      setSidebarOpen(!sidebar.classList.contains('open'));
+    });
+
+    document.addEventListener('click', (event) => {
+      if (window.innerWidth <= 720 && sidebar.classList.contains('open')) {
+        if (!sidebar.contains(event.target) && !menuButton.contains(event.target)) {
+          setSidebarOpen(false);
+        }
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 720 && sidebar.classList.contains('open')) {
+        setSidebarOpen(false);
+      }
+    });
+
+    renderThread(activeThreadId);
+  </script>
+</body>
+</html>
